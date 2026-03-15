@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>hey. good morning.</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+:root {
+  --bg:#050d1a;--card:rgba(255,255,255,0.04);--border:rgba(255,255,255,0.08);
+  --blue:#3b82f6;--violet:#8b5cf6;--pink:#f472b6;--soft:#c4b5fd;
+  --text:#e2e8f0;--muted:#94a3b8;--green:#34d399;--yellow:#fbbf24;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow:hidden;}
+#starfield{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.star{position:absolute;border-radius:50%;background:white;animation:twinkle var(--d) ease-in-out infinite;animation-delay:var(--delay);}
+@keyframes twinkle{0%,100%{opacity:var(--min-op);}50%{opacity:var(--max-op);transform:scale(1.5);}}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;animation:float-orb 8s ease-in-out infinite;}
+.orb1{width:300px;height:300px;background:rgba(139,92,246,0.12);top:-100px;left:-100px;}
+.orb2{width:250px;height:250px;background:rgba(59,130,246,0.1);bottom:-80px;right:-80px;animation-delay:3s;}
+.orb3{width:200px;height:200px;background:rgba(244,114,182,0.08);top:50%;left:50%;transform:translate(-50%,-50%);animation-delay:5s;}
+@keyframes float-orb{0%,100%{transform:translate(0,0);}50%{transform:translate(15px,-15px);}}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;z-index:10;opacity:0;pointer-events:none;transition:opacity 0.5s ease;overflow-y:auto;}
+.screen.active{opacity:1;pointer-events:all;}
+.btn{padding:13px 26px;border-radius:100px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(10px);}
+.btn:hover{border-color:var(--violet);background:rgba(139,92,246,0.15);transform:translateY(-2px);}
+.btn.primary{background:linear-gradient(135deg,var(--violet),var(--blue));border-color:transparent;color:white;}
+.btn.primary:hover{box-shadow:0 8px 30px rgba(139,92,246,0.4);transform:translateY(-2px);}
+.btn-group{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px;}
+.back-btn{position:fixed;top:14px;left:14px;z-index:100;background:var(--card);border:1px solid var(--border);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1rem;transition:all 0.2s ease;backdrop-filter:blur(10px);color:var(--text);}
+/* Welcome */
+.welcome-emoji{font-size:2.5rem;margin-bottom:12px;animation:float-y 4s ease-in-out infinite;}
+@keyframes float-y{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.welcome-title{font-family:'Playfair Display',serif;font-size:clamp(1.8rem,7vw,3rem);font-weight:400;text-align:center;margin-bottom:8px;background:linear-gradient(135deg,#fff 0%,var(--soft) 50%,var(--pink) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.welcome-sub{font-size:0.9rem;color:var(--muted);text-align:center;margin-bottom:10px;}
+.verse-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px 20px;max-width:300px;text-align:center;margin-bottom:28px;backdrop-filter:blur(10px);}
+.verse-text{font-family:'Playfair Display',serif;font-style:italic;font-size:0.85rem;color:var(--soft);line-height:1.6;}
+.verse-ref{font-size:0.72rem;color:var(--muted);margin-top:6px;}
+/* Menu */
+.menu-title{font-family:'Playfair Display',serif;font-size:1.4rem;text-align:center;margin-bottom:4px;}
+.menu-sub{font-size:0.82rem;color:var(--muted);text-align:center;margin-bottom:20px;}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px;margin-bottom:16px;}
+.menu-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 12px;text-align:center;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(10px);}
+.menu-card:hover{border-color:var(--violet);background:rgba(139,92,246,0.1);transform:translateY(-3px);}
+.menu-card .icon{font-size:1.8rem;margin-bottom:6px;}
+.menu-card .label{font-size:0.78rem;color:var(--muted);}
+/* Hearts */
+.game-header{display:flex;justify-content:space-between;align-items:center;width:100%;max-width:380px;margin-bottom:12px;padding:10px 18px;background:var(--card);border:1px solid var(--border);border-radius:100px;backdrop-filter:blur(10px);}
+.game-stat .value{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.game-stat .label{font-size:0.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;}
+.timer-bar-wrap{width:min(380px,90vw);height:3px;background:rgba(255,255,255,0.05);border-radius:2px;margin-bottom:10px;overflow:hidden;}
+.timer-bar{height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));border-radius:2px;transition:width 1s linear;}
+#game-board{width:min(360px,88vw);height:min(360px,88vw);background:var(--card);border:1px solid var(--border);border-radius:20px;position:relative;overflow:hidden;backdrop-filter:blur(10px);}
+.heart-btn{position:absolute;font-size:1.5rem;background:none;border:none;cursor:pointer;animation:heart-pop 0.3s ease;filter:drop-shadow(0 0 8px rgba(244,114,182,0.6));}
+@keyframes heart-pop{0%{transform:scale(0) rotate(-20deg);opacity:0;}60%{transform:scale(1.3);opacity:1;}100%{transform:scale(1);opacity:1;}}
+.score-pop{position:fixed;color:var(--pink);font-weight:700;font-size:1.1rem;pointer-events:none;animation:score-float 0.7s ease forwards;z-index:100;font-family:'Playfair Display',serif;}
+@keyframes score-float{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-50px) scale(1.3);}}
+/* Riff */
+#riff-board{width:min(360px,90vw);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:18px;backdrop-filter:blur(10px);}
+.riff-display{background:rgba(0,0,0,0.25);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-family:'Playfair Display',serif;font-size:0.95rem;min-height:48px;text-align:center;letter-spacing:0.12em;color:var(--soft);line-height:1.6;word-break:break-all;}
+.fretboard{display:flex;flex-direction:column;gap:0;margin-bottom:12px;border-radius:12px;overflow:hidden;border:1px solid var(--border);}
+.fret-row{display:flex;align-items:stretch;border-bottom:1px solid var(--border);}
+.fret-row:last-child{border-bottom:none;}
+.string-name{width:28px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-style:italic;font-size:0.78rem;font-weight:700;background:rgba(0,0,0,0.2);border-right:1px solid var(--border);flex-shrink:0;}
+.frets{display:flex;flex:1;}
+.fret-btn{flex:1;height:42px;background:none;border:none;border-right:1px solid rgba(255,255,255,0.05);cursor:pointer;transition:all 0.15s ease;font-size:0.68rem;color:rgba(255,255,255,0.3);position:relative;display:flex;align-items:center;justify-content:center;}
+.fret-btn:last-child{border-right:none;}
+.fret-btn::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:100%;height:2px;opacity:0.5;}
+.fret-btn.playing{transform:scale(0.95);}
+.row-e .string-name{color:#f472b6;}.row-e .fret-btn::before{background:linear-gradient(90deg,transparent,#f472b6,transparent);}.row-e .fret-btn.playing{background:rgba(244,114,182,0.2);box-shadow:0 0 15px rgba(244,114,182,0.4);}
+.row-a .string-name{color:#a78bfa;}.row-a .fret-btn::before{background:linear-gradient(90deg,transparent,#a78bfa,transparent);}.row-a .fret-btn.playing{background:rgba(167,139,250,0.2);box-shadow:0 0 15px rgba(167,139,250,0.4);}
+.row-d .string-name{color:#60a5fa;}.row-d .fret-btn::before{background:linear-gradient(90deg,transparent,#60a5fa,transparent);}.row-d .fret-btn.playing{background:rgba(96,165,250,0.2);box-shadow:0 0 15px rgba(96,165,250,0.4);}
+.row-g .string-name{color:#34d399;}.row-g .fret-btn::before{background:linear-gradient(90deg,transparent,#34d399,transparent);}.row-g .fret-btn.playing{background:rgba(52,211,153,0.2);box-shadow:0 0 15px rgba(52,211,153,0.4);}
+.riff-controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.riff-controls .btn{font-size:0.75rem;padding:8px 14px;}
+.playback-indicator{text-align:center;font-size:0.72rem;color:var(--muted);margin-top:6px;min-height:18px;}
+/* Song select */
+.song-select{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin-bottom:16px;}
+.song-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px 20px;cursor:pointer;transition:all 0.3s ease;backdrop-filter:blur(10px);display:flex;align-items:center;gap:14px;}
+.song-card:hover{border-color:var(--violet);background:rgba(139,92,246,0.1);transform:translateY(-2px);}
+.song-icon{font-size:2rem;}
+.song-title{font-size:0.95rem;font-weight:500;margin-bottom:2px;}
+.song-sub{font-size:0.72rem;color:var(--muted);}
+
+/* ============ PIANO TILES ============ */
+#tiles-wrap{width:min(340px,96vw);display:flex;flex-direction:column;align-items:center;}
+.tiles-header{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:8px;padding:8px 16px;background:var(--card);border:1px solid var(--border);border-radius:100px;}
+.tiles-stat .val{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.tiles-stat .lbl{font-size:0.58rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;}
+.lives-row{display:flex;gap:4px;}
+.life-heart{font-size:1.1rem;transition:all 0.3s ease;}
+.life-heart.lost{filter:grayscale(1);opacity:0.25;}
+/* The play area */
+#tiles-canvas-wrap{position:relative;width:100%;}
+#tiles-canvas{display:block;width:100%;border-radius:16px 16px 0 0;background:rgba(0,0,0,0.4);border:1px solid var(--border);border-bottom:none;touch-action:none;}
+/* Judgment line visual */
+#judgment-line{position:absolute;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--pink),var(--violet),var(--blue),var(--green));border-radius:2px;box-shadow:0 0 12px rgba(244,114,182,0.8),0 0 24px rgba(139,92,246,0.5);transition:box-shadow 0.05s ease;pointer-events:none;z-index:5;}
+#judgment-line.flash{box-shadow:0 0 30px rgba(255,255,255,0.9),0 0 60px rgba(244,114,182,1);}
+/* Tap buttons */
+.tap-row{display:flex;width:100%;height:64px;border-radius:0 0 16px 16px;overflow:hidden;border:1px solid var(--border);border-top:none;}
+.tap-btn{flex:1;background:none;border:none;border-right:1px solid rgba(255,255,255,0.06);cursor:pointer;font-size:0.75rem;font-weight:600;letter-spacing:0.05em;transition:background 0.1s ease;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.tap-btn:last-child{border-right:none;}
+.tap-btn span.tap-note{font-size:0.65rem;opacity:0.5;}
+.tap-btn.lit{background:var(--tap-bg)!important;}
+.tap-btn-0{--tap-bg:rgba(244,114,182,0.3);color:#f472b6;}
+.tap-btn-1{--tap-bg:rgba(167,139,250,0.3);color:#a78bfa;}
+.tap-btn-2{--tap-bg:rgba(96,165,250,0.3);color:#60a5fa;}
+.tap-btn-3{--tap-bg:rgba(52,211,153,0.3);color:#34d399;}
+.feedback-row{height:26px;text-align:center;font-family:'Playfair Display',serif;font-size:0.9rem;margin-top:4px;display:flex;align-items:center;justify-content:center;}
+.song-prog-wrap{width:100%;height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin-top:4px;overflow:hidden;}
+.song-prog-bar{height:100%;background:linear-gradient(90deg,var(--violet),var(--pink));border-radius:2px;transition:width 0.5s linear;}
+/* Now playing */
+.now-playing{font-size:0.72rem;color:var(--muted);text-align:center;margin-bottom:6px;}
+/* Note quiz */
+#note-board{width:min(340px,88vw);background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px 20px;backdrop-filter:blur(10px);text-align:center;}
+.note-display{font-family:'Playfair Display',serif;font-size:5rem;font-weight:700;margin:14px 0;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:note-pulse 0.4s ease;}
+@keyframes note-pulse{0%{transform:scale(0.5);opacity:0;}100%{transform:scale(1);opacity:1;}}
+.note-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;}
+.note-opt{padding:14px;border-radius:14px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.87rem;cursor:pointer;transition:all 0.2s ease;}
+.note-opt:hover{border-color:var(--violet);background:rgba(139,92,246,0.1);}
+.note-opt.correct{border-color:var(--green);background:rgba(52,211,153,0.15);color:var(--green);}
+.note-opt.wrong{border-color:#f87171;background:rgba(248,113,113,0.1);color:#f87171;}
+/* Questions */
+.question-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px 20px;width:100%;max-width:340px;text-align:center;backdrop-filter:blur(10px);}
+.question-text{font-family:'Playfair Display',serif;font-size:1.15rem;font-style:italic;margin-bottom:6px;line-height:1.4;}
+.question-sub{font-size:0.78rem;color:var(--muted);margin-bottom:20px;}
+.answer-grid{display:flex;flex-direction:column;gap:8px;}
+.answer-btn{padding:11px 18px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.85rem;cursor:pointer;transition:all 0.2s ease;text-align:left;}
+.answer-btn:hover{border-color:var(--pink);background:rgba(244,114,182,0.1);transform:translateX(4px);}
+.answer-btn.selected{border-color:var(--pink);background:rgba(244,114,182,0.15);color:var(--pink);}
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
+.mood-btn{padding:10px 6px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.03);font-size:1.3rem;cursor:pointer;transition:all 0.2s ease;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.mood-btn span{font-size:0.6rem;color:var(--muted);font-family:'DM Sans',sans-serif;}
+.mood-btn:hover,.mood-btn.selected{border-color:var(--violet);background:rgba(139,92,246,0.15);transform:translateY(-2px);}
+.text-input{width:100%;padding:11px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(255,255,255,0.03);color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.87rem;outline:none;transition:border-color 0.2s ease;margin-bottom:14px;resize:none;}
+.text-input:focus{border-color:var(--violet);}
+.text-input::placeholder{color:var(--muted);}
+.progress-dots{display:flex;gap:6px;margin-bottom:16px;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:all 0.3s ease;}
+.dot.active{background:var(--violet);width:18px;border-radius:3px;}
+/* End */
+.score-display{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;text-align:center;width:100%;max-width:280px;margin-bottom:20px;backdrop-filter:blur(10px);}
+.big-score{font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:700;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.score-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px;}
+.high-score-display{font-size:0.82rem;color:var(--soft);}
+.final-icon{font-size:3.5rem;margin-bottom:16px;animation:float-y 4s ease-in-out infinite;}
+.final-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,5vw,2.2rem);text-align:center;margin-bottom:10px;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.final-msg{font-size:0.9rem;color:var(--muted);text-align:center;line-height:1.8;max-width:280px;margin-bottom:28px;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.fade-in{animation:fadeInUp 0.5s ease forwards;}
+.fade-in-d1{animation:fadeInUp 0.5s ease 0.15s forwards;opacity:0;}
+.fade-in-d2{animation:fadeInUp 0.5s ease 0.3s forwards;opacity:0;}
+/* Overlay */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(10px);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;}
+.overlay.show{display:flex;}
+.overlay-title{font-family:'Playfair Display',serif;font-size:2rem;text-align:center;background:linear-gradient(135deg,var(--soft),var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.overlay-score{font-size:4rem;font-family:'Playfair Display',serif;font-weight:700;color:white;}
+.overlay-sub{font-size:0.85rem;color:var(--muted);text-align:center;}
+</style>
+</head>
+<body>
+<div id="starfield"></div>
+<div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+
+<!-- OVERLAY -->
+<div class="overlay" id="overlay">
+  <div class="overlay-title" id="ov-title">game over 💀</div>
+  <div class="overlay-score" id="ov-score">0</div>
+  <div class="overlay-sub" id="ov-sub">not bad tho</div>
+  <button class="btn primary" id="ov-retry">play again</button>
+  <button class="btn" onclick="hideOverlay();showScreen('screen-menu')">back to menu</button>
+</div>
+
+<!-- WELCOME -->
+<div class="screen active" id="screen-welcome">
+  <div class="welcome-emoji fade-in">🌙</div>
+  <h1 class="welcome-title fade-in-d1">hey. good morning.</h1>
+  <p class="welcome-sub fade-in-d1">yes this is for you. no you can't skip this. 😐</p>
+  <div class="verse-card fade-in-d2">
+    <div class="verse-text">"For I know the plans I have for you — plans to prosper you and not to harm you, plans to give you hope and a future."</div>
+    <div class="verse-ref">— Jeremiah 29:11</div>
+  </div>
+  <div class="btn-group fade-in-d2">
+    <button class="btn primary" onclick="showScreen('screen-menu')">okay fine, open it 🙄✨</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div class="screen" id="screen-menu">
+  <button class="back-btn" onclick="showScreen('screen-welcome')">←</button>
+  <p class="menu-title fade-in">what do you wanna do</p>
+  <p class="menu-sub fade-in-d1">pick one. or all. idk it's your life 🤷</p>
+  <div class="menu-grid fade-in-d1">
+    <div class="menu-card" onclick="startHeartGame()"><div class="icon">💝</div><div class="label">catch hearts</div></div>
+    <div class="menu-card" onclick="showScreen('screen-riff')"><div class="icon">🎸</div><div class="label">build a riff</div></div>
+    <div class="menu-card" onclick="startNoteGame()"><div class="icon">🎵</div><div class="label">guess the note</div></div>
+    <div class="menu-card" onclick="showScreen('screen-song-select')"><div class="icon">🎹</div><div class="label">tiles</div></div>
+  </div>
+  <button class="btn fade-in-d2" onclick="showScreen('screen-q1')" style="max-width:280px">how's your day tho? →</button>
+</div>
+
+<!-- CATCH HEARTS -->
+<div class="screen" id="screen-game">
+  <button class="back-btn" onclick="endHeartGame();showScreen('screen-menu')">←</button>
+  <div class="game-header fade-in">
+    <div class="game-stat"><div class="value" id="score-display">0</div><div class="label">Score</div></div>
+    <div class="game-stat"><div class="value" id="timer-display">30</div><div class="label">Secs</div></div>
+    <div class="game-stat"><div class="value" id="best-display">0</div><div class="label">Best</div></div>
+  </div>
+  <div class="timer-bar-wrap"><div class="timer-bar" id="timer-bar" style="width:100%"></div></div>
+  <div id="game-board"></div>
+  <p style="font-size:0.72rem;color:var(--muted);margin-top:10px;">tap the hearts before they disappear 💀</p>
+</div>
+<div class="screen" id="screen-endgame">
+  <button class="back-btn" onclick="showScreen('screen-menu')">←</button>
+  <div class="score-display fade-in">
+    <div class="score-label">your score</div>
+    <div class="big-score" id="final-score-display">0</div>
+    <div class="high-score-display" id="final-best-display">best: 0</div>
+  </div>
+  <p id="game-comment" style="font-size:0.82rem;color:var(--muted);margin-bottom:16px;text-align:center;font-style:italic;"></p>
+  <div class="btn-group fade-in-d1">
+    <button class="btn primary" onclick="startHeartGame()">try again 💝</button>
+    <button class="btn" onclick="showScreen('screen-q1')">next →</button>
+    <button class="btn" onclick="showScreen('screen-menu')">back to menu</button>
+  </div>
+</div>
+
+<!-- RIFF BUILDER -->
+<div class="screen" id="screen-riff">
+  <button class="back-btn" onclick="stopPlayback();showScreen('screen-menu')">←</button>
+  <p style="font-family:'Playfair Display',serif;font-size:1.2rem;text-align:center;margin-bottom:3px;" class="fade-in">build a riff 🎸</p>
+  <p style="font-size:0.75rem;color:var(--muted);text-align:center;margin-bottom:10px;" class="fade-in-d1">tap strings across frets · hit play to loop 🎵</p>
+  <div id="riff-board" class="fade-in-d1">
+    <div class="riff-display" id="riff-display">tap a string to start 🎵</div>
+    <div class="fretboard">
+      <div class="fret-row row-e"><div class="string-name">E</div><div class="frets">
+        <button class="fret-btn" onclick="pluckFret('E',82,0,this)">open</button>
+        <button class="fret-btn" onclick="pluckFret('E',87,1,this)">1</button>
+        <button class="fret-btn" onclick="pluckFret('E',92,2,this)">2</button>
+        <button class="fret-btn" onclick="pluckFret('E',98,3,this)">3</button>
+        <button class="fret-btn" onclick="pluckFret('E',104,4,this)">4</button>
+      </div></div>
+      <div class="fret-row row-a"><div class="string-name">A</div><div class="frets">
+        <button class="fret-btn" onclick="pluckFret('A',110,0,this)">open</button>
+        <button class="fret-btn" onclick="pluckFret('A',117,1,this)">1</button>
+        <button class="fret-btn" onclick="pluckFret('A',123,2,this)">2</button>
+        <button class="fret-btn" onclick="pluckFret('A',131,3,this)">3</button>
+        <button class="fret-btn" onclick="pluckFret('A',139,4,this)">4</button>
+      </div></div>
+      <div class="fret-row row-d"><div class="string-name">D</div><div class="frets">
+        <button class="fret-btn" onclick="pluckFret('D',147,0,this)">open</button>
+        <button class="fret-btn" onclick="pluckFret('D',156,1,this)">1</button>
+        <button class="fret-btn" onclick="pluckFret('D',165,2,this)">2</button>
+        <button class="fret-btn" onclick="pluckFret('D',175,3,this)">3</button>
+        <button class="fret-btn" onclick="pluckFret('D',185,4,this)">4</button>
+      </div></div>
+      <div class="fret-row row-g"><div class="string-name">G</div><div class="frets">
+        <button class="fret-btn" onclick="pluckFret('G',196,0,this)">open</button>
+        <button class="fret-btn" onclick="pluckFret('G',208,1,this)">1</button>
+        <button class="fret-btn" onclick="pluckFret('G',220,2,this)">2</button>
+        <button class="fret-btn" onclick="pluckFret('G',233,3,this)">3</button>
+        <button class="fret-btn" onclick="pluckFret('G',247,4,this)">4</button>
+      </div></div>
+    </div>
+    <div class="riff-controls">
+      <button class="btn primary" id="play-btn" onclick="togglePlayback()">▶ play</button>
+      <button class="btn" onclick="clearRiff()">clear 🗑️</button>
+      <button class="btn" onclick="undoRiff()">undo ↩</button>
+    </div>
+    <div class="playback-indicator" id="playback-indicator"></div>
+  </div>
+</div>
+
+<!-- SONG SELECT -->
+<div class="screen" id="screen-song-select">
+  <button class="back-btn" onclick="showScreen('screen-menu')">←</button>
+  <p style="font-family:'Playfair Display',serif;font-size:1.3rem;text-align:center;margin-bottom:6px;" class="fade-in">pick a vibe 🎹</p>
+  <p style="font-size:0.78rem;color:var(--muted);text-align:center;margin-bottom:16px;" class="fade-in-d1">tap tiles when they hit the <span style="color:var(--pink);">glowing line</span> · miss 3 = game over</p>
+  <div class="song-select fade-in-d1">
+    <div class="song-card" onclick="startTiles('fts')">
+      <div class="song-icon">🌙</div>
+      <div class="song-info"><div class="song-title">From The Start</div><div class="song-sub">Laufey · dreamy & slow</div></div>
+    </div>
+    <div class="song-card" onclick="startTiles('valentine')">
+      <div class="song-icon">🌸</div>
+      <div class="song-info"><div class="song-title">Valentine</div><div class="song-sub">Laufey · soft & gentle</div></div>
+    </div>
+    <div class="song-card" onclick="startTiles('riskitall')">
+      <div class="song-icon">☀️</div>
+      <div class="song-info"><div class="song-title">Risk It All</div><div class="song-sub">Bruno Mars · upbeat & fun</div></div>
+    </div>
+    <div class="song-card" onclick="startTiles('dancewithme')">
+      <div class="song-icon">🎶</div>
+      <div class="song-info"><div class="song-title">Dance With Me</div><div class="song-sub">Bruno Mars · groovy</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- TILES GAME -->
+<div class="screen" id="screen-tiles">
+  <button class="back-btn" onclick="endTiles();showScreen('screen-song-select')">←</button>
+  <div id="tiles-wrap">
+    <div class="now-playing" id="now-playing-text">🎵 now playing: —</div>
+    <div class="tiles-header">
+      <div class="tiles-stat"><div class="val" id="tiles-score">0</div><div class="lbl">Score</div></div>
+      <div class="lives-row"><span class="life-heart" id="lh0">❤️</span><span class="life-heart" id="lh1">❤️</span><span class="life-heart" id="lh2">❤️</span></div>
+      <div class="tiles-stat"><div class="val" id="tiles-combo">x1</div><div class="lbl">Combo</div></div>
+    </div>
+    <div id="tiles-canvas-wrap">
+      <canvas id="tiles-canvas"></canvas>
+      <div id="judgment-line"></div>
+    </div>
+    <div class="tap-row">
+      <button class="tap-btn tap-btn-0" id="tapbtn-0" onclick="handleTap(0)">E<span class="tap-note">string</span></button>
+      <button class="tap-btn tap-btn-1" id="tapbtn-1" onclick="handleTap(1)">A<span class="tap-note">string</span></button>
+      <button class="tap-btn tap-btn-2" id="tapbtn-2" onclick="handleTap(2)">D<span class="tap-note">string</span></button>
+      <button class="tap-btn tap-btn-3" id="tapbtn-3" onclick="handleTap(3)">G<span class="tap-note">string</span></button>
+    </div>
+    <div class="feedback-row" id="tiles-feedback"></div>
+    <div class="song-prog-wrap"><div class="song-prog-bar" id="song-prog-bar" style="width:0%"></div></div>
+  </div>
+</div>
+
+<!-- GUESS NOTE -->
+<div class="screen" id="screen-note">
+  <button class="back-btn" onclick="showScreen('screen-menu')">←</button>
+  <div class="game-header fade-in" style="max-width:340px">
+    <div class="game-stat"><div class="value" id="note-score">0</div><div class="label">Score</div></div>
+    <div class="game-stat"><div class="value" id="note-streak-val">0</div><div class="label">Streak 🔥</div></div>
+    <div class="game-stat"><div class="value" id="note-q-num">1</div><div class="label">Q</div></div>
+  </div>
+  <div id="note-board" class="fade-in-d1">
+    <p style="font-size:0.8rem;color:var(--muted);">what note is this?</p>
+    <div class="note-display" id="note-symbol">♩</div>
+    <p style="font-size:0.82rem;color:var(--muted);" id="note-hint">pick the correct note name</p>
+    <div class="note-options" id="note-options"></div>
+    <p style="font-size:0.75rem;color:var(--yellow);margin-top:8px;min-height:18px;" id="note-streak-msg"></p>
+  </div>
+</div>
+
+<!-- QUESTIONS -->
+<div class="screen" id="screen-q1">
+  <button class="back-btn" onclick="showScreen('screen-menu')">←</button>
+  <div class="progress-dots"><div class="dot active"></div><div class="dot"></div><div class="dot"></div></div>
+  <div class="question-card fade-in">
+    <div class="question-text">"how was your day today?"</div>
+    <div class="question-sub">be honest. I won't judge. probably. 🙂</div>
+    <div class="answer-grid">
+      <button class="answer-btn" onclick="selectAnswer(this,'q1');setTimeout(()=>showScreen('screen-q2'),350)">😊 actually pretty good</button>
+      <button class="answer-btn" onclick="selectAnswer(this,'q1');setTimeout(()=>showScreen('screen-q2'),350)">😐 it was just okay lol</button>
+      <button class="answer-btn" onclick="selectAnswer(this,'q1');setTimeout(()=>showScreen('screen-q2'),350)">😔 not gonna lie it was rough</button>
+      <button class="answer-btn" onclick="selectAnswer(this,'q1');setTimeout(()=>showScreen('screen-q2'),350)">✨ surprisingly great actually</button>
+    </div>
+  </div>
+</div>
+<div class="screen" id="screen-q2">
+  <button class="back-btn" onclick="showScreen('screen-q1')">←</button>
+  <div class="progress-dots"><div class="dot"></div><div class="dot active"></div><div class="dot"></div></div>
+  <div class="question-card fade-in">
+    <div class="question-text">"what are your plans today?"</div>
+    <div class="question-sub">besides surviving, obviously 😄</div>
+    <textarea class="text-input" rows="3" placeholder="type here... or don't lol"></textarea>
+    <button class="btn primary" onclick="showScreen('screen-q3')">okay next →</button>
+  </div>
+</div>
+<div class="screen" id="screen-q3">
+  <button class="back-btn" onclick="showScreen('screen-q2')">←</button>
+  <div class="progress-dots"><div class="dot"></div><div class="dot"></div><div class="dot active"></div></div>
+  <div class="question-card fade-in">
+    <div class="question-text">"how are you actually feeling?"</div>
+    <div class="question-sub">pick one. or lie. up to you 🫠</div>
+    <div class="mood-grid">
+      <button class="mood-btn" onclick="selectMood(this)">😊<span>good</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">😴<span>tired</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">😰<span>stressed</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">🥰<span>loved</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">😌<span>calm</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">🤩<span>excited</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">😔<span>meh</span></button>
+      <button class="mood-btn" onclick="selectMood(this)">🎸<span>music mode</span></button>
+    </div>
+    <button class="btn primary" onclick="goToFinal()">see your message →</button>
+  </div>
+</div>
+<div class="screen" id="screen-final">
+  <div class="final-icon fade-in">🌙</div>
+  <h2 class="final-title fade-in-d1" id="final-title">have a good one.</h2>
+  <p class="final-msg fade-in-d2" id="final-msg">whatever today brings, hope it's decent at least. you got this. 🌸</p>
+  <div class="btn-group fade-in-d2">
+    <button class="btn primary" onclick="showScreen('screen-menu')">back to menu</button>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+const sf=document.getElementById('starfield');
+for(let i=0;i<120;i++){
+  const s=document.createElement('div');s.className='star';
+  const sz=Math.random()*2.5+0.5;
+  s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${2+Math.random()*5}s;--delay:${Math.random()*5}s;--min-op:${0.05+Math.random()*0.1};--max-op:${0.4+Math.random()*0.6};`;
+  sf.appendChild(s);
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const t=document.getElementById(id);t.classList.add('active');
+  t.querySelectorAll('.fade-in,.fade-in-d1,.fade-in-d2').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});
+}
+
+// ===== AUDIO =====
+let AC=null;
+function getAC(){
+  if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended')AC.resume();
+  return AC;
+}
+
+function playTone(freq,dur=0.5,type='triangle',vol=0.22,when=0){
+  try{
+    const ac=getAC();
+    const t=when?when:ac.currentTime;
+    const osc=ac.createOscillator();
+    const g=ac.createGain();
+    const comp=ac.createDynamicsCompressor();
+    osc.connect(g);g.connect(comp);comp.connect(ac.destination);
+    osc.type=type;
+    osc.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol,t);
+    g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    osc.start(t);osc.stop(t+dur);
+  }catch(e){}
+}
+
+function playChord(freqs,dur=0.4){
+  freqs.forEach(f=>playTone(f,dur,'triangle',0.12));
+}
+
+function playHit(freq){
+  playTone(freq,0.25,'sine',0.25);
+  playTone(freq*2,0.15,'sine',0.08);
+}
+
+function playMiss(){
+  playTone(120,0.3,'sawtooth',0.08);
+}
+
+// ===== NOTE FREQUENCIES =====
+const N={
+  C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196,A3:220,B3:246.94,
+  C4:261.63,Db4:277.18,D4:293.66,Eb4:311.13,E4:329.63,F4:349.23,
+  Gb4:369.99,G4:392,Ab4:415.3,A4:440,Bb4:466.16,B4:493.88,
+  C5:523.25,Db5:554.37,D5:587.33,Eb5:622.25,E5:659.25,F5:698.46,
+  G5:783.99,A5:880,
+};
+
+// Lane colors
+const LC=['#f472b6','#a78bfa','#60a5fa','#34d399'];
+const LCR=['rgba(244,114,182','rgba(167,139,250','rgba(96,165,250','rgba(52,211,153'];
+
+// ===== SONGS =====
+// Each note: [lane(0-3), freq, beatDuration]
+// Lane maps to: 0=E(pink), 1=A(violet), 2=D(blue), 3=G(green)
+const SONGS={
+  fts:{
+    name:'From The Start — Laufey',
+    bpm:76,
+    // From The Start main melody approximation in D major
+    notes:[
+      [1,N.A4,1],[3,N.D5,1],[2,N.B4,1],[0,N.Gb4,1],
+      [1,N.A4,1],[3,N.D5,1],[2,N.E5,2],
+      [1,N.A4,1],[3,N.D5,1],[2,N.B4,1],[0,N.Gb4,1],
+      [1,N.A4,1],[0,N.Gb4,1],[2,N.E4,2],
+      [3,N.D5,1],[1,N.A4,1],[2,N.B4,1],[3,N.D5,1],
+      [1,N.Gb4,1],[2,N.E4,1],[0,N.D4,2],
+      [1,N.A4,1],[3,N.B4,1],[2,N.D5,1],[1,N.A4,1],
+      [0,N.Gb4,1],[2,N.E4,1],[3,N.D4,2],
+      [1,N.A4,1],[3,N.D5,1],[2,N.B4,1],[0,N.Gb4,1],
+      [1,N.A4,1],[3,N.D5,1],[2,N.E5,2],
+      [3,N.D5,1],[2,N.B4,1],[1,N.A4,1],[0,N.Gb4,1],
+      [2,N.E4,1],[1,N.D4,1],[0,N.A3,2],
+    ]
+  },
+  valentine:{
+    name:'Valentine — Laufey',
+    bpm:68,
+    // Valentine - key of Bb major, gentle
+    notes:[
+      [2,N.D5,1],[1,N.Bb4,1],[3,N.F4,1],[0,N.D4,1],
+      [2,N.C5,1],[1,N.A4,1],[3,N.F4,2],
+      [2,N.D5,1],[1,N.Bb4,1],[0,N.G4,1],[3,N.Eb4,1],
+      [1,N.F4,1],[2,N.D4,1],[0,N.Bb3,2],
+      [3,N.F5,1],[2,N.D5,1],[1,N.Bb4,1],[3,N.F4,1],
+      [2,N.Eb5,1],[1,N.C5,1],[0,N.A4,2],
+      [2,N.D5,1],[1,N.Bb4,1],[3,N.G4,1],[0,N.Eb4,1],
+      [1,N.F4,1],[0,N.D4,1],[2,N.Bb3,2],
+      [2,N.D5,1],[1,N.Bb4,1],[3,N.F4,1],[0,N.D4,1],
+      [2,N.Eb5,1],[3,N.C5,1],[1,N.Bb4,2],
+      [0,N.G4,1],[2,N.Bb4,1],[1,N.D5,1],[3,N.F5,1],
+      [2,N.Eb5,1],[1,N.C5,1],[0,N.F4,2],
+    ]
+  },
+  riskitall:{
+    name:'Risk It All — Bruno Mars',
+    bpm:110,
+    // Risk It All - upbeat, key of E major
+    notes:[
+      [0,N.E4,0.5],[1,N.Gb4,0.5],[2,N.Ab4,0.5],[3,N.B4,0.5],
+      [3,N.E5,1],[2,N.B4,0.5],[1,N.Ab4,0.5],
+      [0,N.E4,0.5],[1,N.Gb4,0.5],[2,N.Ab4,0.5],[3,N.B4,0.5],
+      [2,N.Db5,1],[1,N.B4,1],
+      [3,N.E5,0.5],[2,N.Db5,0.5],[1,N.B4,0.5],[0,N.Ab4,0.5],
+      [1,N.Gb4,1],[0,N.E4,1],
+      [2,N.Ab4,0.5],[3,N.B4,0.5],[1,N.Db5,0.5],[2,N.E5,0.5],
+      [3,N.Db5,1],[0,N.B4,1],
+      [0,N.E4,0.5],[1,N.Gb4,0.5],[2,N.Ab4,0.5],[3,N.B4,0.5],
+      [3,N.E5,1],[2,N.Db5,0.5],[1,N.B4,0.5],
+      [0,N.Ab4,0.5],[2,N.Gb4,0.5],[1,N.E4,0.5],[3,N.Db4,0.5],
+      [2,N.B3,1],[0,N.E4,1],
+    ]
+  },
+  dancewithme:{
+    name:'Dance With Me — Bruno Mars',
+    bpm:100,
+    // Dance With Me - groovy, key of F major
+    notes:[
+      [1,N.F4,0.5],[2,N.A4,0.5],[3,N.C5,0.5],[2,N.A4,0.5],
+      [1,N.Bb4,1],[3,N.G4,1],
+      [0,N.F4,0.5],[1,N.A4,0.5],[2,N.C5,0.5],[3,N.F5,0.5],
+      [2,N.Eb5,1],[1,N.C5,1],
+      [3,N.F5,0.5],[2,N.D5,0.5],[1,N.Bb4,0.5],[0,N.G4,0.5],
+      [1,N.A4,1],[2,N.F4,1],
+      [0,N.C4,0.5],[1,N.F4,0.5],[2,N.A4,0.5],[3,N.C5,0.5],
+      [1,N.Bb4,1],[0,N.G4,1],
+      [1,N.F4,0.5],[2,N.A4,0.5],[3,N.C5,0.5],[2,N.Bb4,0.5],
+      [1,N.A4,1],[3,N.F4,1],
+      [0,N.G4,0.5],[1,N.Bb4,0.5],[2,N.D5,0.5],[3,N.F5,0.5],
+      [2,N.Eb5,1],[1,N.C5,1],
+    ]
+  }
+};
+
+// ===== TILES GAME =====
+let tilesActive=false;
+let tilesScore=0,tilesCombo=0,tilesLives=3;
+let currentSongKey=null;
+let tilesList=[];
+let tilesRAF=null;
+let tilesBeatTO=null;
+let patternIdx=0;
+let songLoops=0;
+let lastBeatTime=0;
+let beatMs=0;
+let fallDurationMs=0;
+const JUDGMENT_RATIO=0.82; // where judgment line sits (% from top)
+let canvasH=0,canvasW=0;
+let judgmentY=0;
+let hitWindow=44; // px window around judgment line
+
+const canvas=document.getElementById('tiles-canvas');
+const ctx2=canvas.getContext('2d');
+
+function initCanvas(){
+  const wrap=document.getElementById('tiles-canvas-wrap');
+  canvasW=wrap.offsetWidth||320;
+  canvasH=Math.min(380,window.innerHeight*0.45);
+  canvas.width=canvasW;canvas.height=canvasH;
+  canvas.style.height=canvasH+'px';
+  judgmentY=Math.floor(canvasH*JUDGMENT_RATIO);
+  // Position judgment line
+  const jl=document.getElementById('judgment-line');
+  jl.style.top=(judgmentY-2)+'px';
+}
+
+function startTiles(songKey){
+  initCanvas();
+  currentSongKey=songKey;
+  const song=SONGS[songKey];
+  tilesScore=0;tilesCombo=0;tilesLives=3;tilesActive=true;
+  tilesList=[];patternIdx=0;songLoops=0;
+  beatMs=Math.round(60000/song.bpm);
+  fallDurationMs=Math.max(1800,beatMs*5);
+
+  // Reset UI
+  document.getElementById('tiles-score').textContent=0;
+  document.getElementById('tiles-combo').textContent='x1';
+  document.getElementById('now-playing-text').textContent='🎵 '+song.name;
+  document.getElementById('song-prog-bar').style.width='0%';
+  document.getElementById('tiles-feedback').textContent='';
+  for(let i=0;i<3;i++)document.getElementById('lh'+i).classList.remove('lost');
+
+  showScreen('screen-tiles');
+
+  // Start spawning
+  clearTimeout(tilesBeatTO);
+  if(tilesRAF)cancelAnimationFrame(tilesRAF);
+
+  scheduleTile();
+  tilesRAF=requestAnimationFrame(tilesDraw);
+}
+
+function scheduleTile(){
+  if(!tilesActive)return;
+  const song=SONGS[currentSongKey];
+  const note=song.notes[patternIdx%song.notes.length];
+  const [lane,freq,beats]=note;
+
+  // Spawn tile - it needs to arrive at judgmentY exactly when the note should be played
+  spawnTile(lane,freq);
+
+  // Schedule melody note to play when tile reaches judgment line
+  const arrivalTime=(getAC().currentTime)+(fallDurationMs/1000);
+  playTone(freq,0.35,'triangle',0.18,arrivalTime);
+
+  patternIdx++;
+  if(patternIdx%song.notes.length===0)songLoops++;
+
+  const nextBeat=beatMs*beats;
+  document.getElementById('song-prog-bar').style.width=
+    ((patternIdx%song.notes.length)/song.notes.length*100)+'%';
+
+  tilesBeatTO=setTimeout(scheduleTile,nextBeat);
+}
+
+function spawnTile(lane,freq){
+  const tileW=Math.floor(canvasW/4)-6;
+  const x=lane*(canvasW/4)+3;
+  tilesList.push({
+    lane,freq,
+    x,w:tileW,h:50,
+    y:-50,
+    speed:(canvasH+50)/fallDurationMs, // px per ms
+    startTime:performance.now(),
+    hit:false,
+    missed:false,
+    alpha:1
+  });
+}
+
+let lastFrame=0;
+function tilesDraw(ts){
+  if(!tilesActive)return;
+  const dt=ts-lastFrame;lastFrame=ts;
+
+  ctx2.clearRect(0,0,canvasW,canvasH);
+
+  // Draw lane bg
+  for(let i=0;i<4;i++){
+    const lx=i*(canvasW/4);
+    ctx2.fillStyle=`${LCR[i]},0.03)`;
+    ctx2.fillRect(lx,0,canvasW/4,canvasH);
+    // Lane dividers
+    if(i>0){
+      ctx2.strokeStyle='rgba(255,255,255,0.04)';
+      ctx2.lineWidth=1;
+      ctx2.beginPath();ctx2.moveTo(lx,0);ctx2.lineTo(lx,canvasH);ctx2.stroke();
+    }
+  }
+
+  // Draw judgment line glow on canvas too
+  const grad=ctx2.createLinearGradient(0,judgmentY-8,0,judgmentY+8);
+  grad.addColorStop(0,'rgba(0,0,0,0)');
+  grad.addColorStop(0.5,`rgba(255,255,255,0.06)`);
+  grad.addColorStop(1,'rgba(0,0,0,0)');
+  ctx2.fillStyle=grad;
+  ctx2.fillRect(0,judgmentY-8,canvasW,16);
+
+  // Update & draw tiles
+  tilesList=tilesList.filter(tile=>{
+    if(tile.hit){
+      tile.alpha-=0.08;
+      if(tile.alpha<=0)return false;
+    }
+    tile.y=(performance.now()-tile.startTime)*tile.speed-tile.h;
+
+    // Check if missed
+    if(!tile.hit&&!tile.missed&&tile.y>judgmentY+hitWindow+10){
+      tile.missed=true;
+      loseOneLive();
+      playMiss();
+    }
+
+    if(tile.y>canvasH+60)return false;
+
+    // Draw tile
+    const brightness=tile.missed?0.3:1;
+    ctx2.save();
+    ctx2.globalAlpha=tile.alpha*brightness;
+
+    // Is tile near judgment line?
+    const tileCenter=tile.y+tile.h/2;
+    const distFromJudge=Math.abs(tileCenter-judgmentY);
+    const nearLine=distFromJudge<80;
+
+    // Tile body
+    const tileGrad=ctx2.createLinearGradient(tile.x,tile.y,tile.x,tile.y+tile.h);
+    const c=LCR[tile.lane];
+    tileGrad.addColorStop(0,`${c},${nearLine?0.7:0.4})`);
+    tileGrad.addColorStop(1,`${c},${nearLine?0.4:0.2})`);
+    ctx2.fillStyle=tileGrad;
+    ctx2.beginPath();
+    ctx2.roundRect(tile.x,tile.y,tile.w,tile.h,8);
+    ctx2.fill();
+
+    // Border
+    ctx2.strokeStyle=`${c},${nearLine?1:0.5})`;
+    ctx2.lineWidth=nearLine?2:1;
+    ctx2.stroke();
+
+    // Glow when near line
+    if(nearLine&&!tile.missed){
+      ctx2.shadowColor=LC[tile.lane];
+      ctx2.shadowBlur=nearLine?20:0;
+      ctx2.fill();
+    }
+
+    ctx2.restore();
+    return true;
+  });
+
+  // Flash judgment line when beat
+  const jl=document.getElementById('judgment-line');
+  const hasTileNearLine=tilesList.some(t=>{
+    const center=t.y+t.h/2;
+    return !t.hit&&!t.missed&&Math.abs(center-judgmentY)<50;
+  });
+  jl.style.boxShadow=hasTileNearLine?
+    '0 0 20px rgba(255,255,255,0.6),0 0 40px rgba(244,114,182,0.8)':
+    '0 0 12px rgba(244,114,182,0.6),0 0 24px rgba(139,92,246,0.4)';
+
+  tilesRAF=requestAnimationFrame(tilesDraw);
+}
+
+function handleTap(lane){
+  if(!tilesActive)return;
+  getAC(); // unlock audio
+
+  // Light up button
+  const btn=document.getElementById('tapbtn-'+lane);
+  btn.classList.add('lit');
+  setTimeout(()=>btn.classList.remove('lit'),120);
+
+  // Find closest unhit tile in this lane near judgment line
+  let best=null,bestDist=999;
+  tilesList.forEach(t=>{
+    if(t.lane!==lane||t.hit||t.missed)return;
+    const center=t.y+t.h/2;
+    const dist=Math.abs(center-judgmentY);
+    if(dist<hitWindow+20&&dist<bestDist){bestDist=dist;best=t;}
+  });
+
+  if(best){
+    best.hit=true;
+    tilesCombo++;
+    tilesScore+=tilesCombo>=10?3:tilesCombo>=5?2:1;
+    playHit(best.freq);
+    document.getElementById('tiles-score').textContent=tilesScore;
+    document.getElementById('tiles-combo').textContent='x'+(tilesCombo+1);
+    const fb=tilesCombo>=15?'🔥 PERFECT!!':tilesCombo>=8?'✨ amazing!!':tilesCombo>=4?'👍 nice!':'good';
+    const fbEl=document.getElementById('tiles-feedback');
+    fbEl.textContent=fb;
+    fbEl.style.color=tilesCombo>=8?'var(--yellow)':'var(--soft)';
+    setTimeout(()=>{if(fbEl.textContent===fb)fbEl.textContent='';},500);
+  }else{
+    tilesCombo=0;
+    document.getElementById('tiles-combo').textContent='x1';
+  }
+}
+
+function loseOneLive(){
+  if(tilesLives>0){
+    tilesLives--;
+    document.getElementById('lh'+tilesLives).classList.add('lost');
+  }
+  if(tilesLives<=0){
+    endTiles();
+    const subs=['not bad tho lol 😄','you were doing good tho 👀','retry and go higher 💪',tilesScore>80?'that score is insane fr 🔥':'keep going 🌙'];
+    document.getElementById('ov-title').textContent=tilesScore>60?'amazing run!! 🔥':'game over 💀';
+    document.getElementById('ov-score').textContent=tilesScore;
+    document.getElementById('ov-sub').textContent=subs[Math.floor(Math.random()*subs.length)];
+    document.getElementById('ov-retry').onclick=()=>{hideOverlay();startTiles(currentSongKey);};
+    document.getElementById('overlay').classList.add('show');
+  }
+}
+
+function endTiles(){
+  tilesActive=false;
+  cancelAnimationFrame(tilesRAF);
+  clearTimeout(tilesBeatTO);
+  tilesList=[];
+}
+
+function hideOverlay(){document.getElementById('overlay').classList.remove('show');}
+
+// ===== HEARTS =====
+let hScore=0,hHigh=parseInt(localStorage.getItem('hhs')||'0');
+let hTimerInt=null,hSpawnTO=null,hTime=30,hRate=1200,hActive=false;
+
+function startHeartGame(){
+  hScore=0;hTime=30;hRate=1200;hActive=true;
+  showScreen('screen-game');
+  document.getElementById('score-display').textContent=0;
+  document.getElementById('best-display').textContent=hHigh;
+  document.getElementById('timer-bar').style.width='100%';
+  document.getElementById('game-board').innerHTML='';
+  clearInterval(hTimerInt);clearTimeout(hSpawnTO);
+  hTimerInt=setInterval(()=>{
+    hTime--;
+    document.getElementById('timer-display').textContent=hTime;
+    document.getElementById('timer-bar').style.width=(hTime/30*100)+'%';
+    if(hTime<=0){endHeartGame();showEndHeart();}
+  },1000);
+  spawnHeart();
+}
+function spawnHeart(){
+  if(!hActive)return;
+  const board=document.getElementById('game-board');
+  const sz=board.offsetWidth;
+  const btn=document.createElement('button');btn.className='heart-btn';
+  btn.textContent=['💗','💖','💝','💓','💕'][Math.floor(Math.random()*5)];
+  btn.style.left=(Math.random()*(sz-60)+10)+'px';
+  btn.style.top=(Math.random()*(sz-60)+10)+'px';
+  btn.onclick=(e)=>{
+    if(!hActive)return;
+    hScore++;document.getElementById('score-display').textContent=hScore;
+    playTone(600+Math.random()*200,0.15,'sine',0.2);
+    const pop=document.createElement('div');pop.className='score-pop';pop.textContent='+1';
+    pop.style.left=(e.clientX-20)+'px';pop.style.top=(e.clientY-40)+'px';
+    document.body.appendChild(pop);setTimeout(()=>pop.remove(),700);
+    btn.remove();
+  };
+  board.appendChild(btn);
+  hRate=Math.max(350,hRate-12);
+  setTimeout(()=>{if(btn.parentNode)btn.remove();},hRate*1.5);
+  hSpawnTO=setTimeout(spawnHeart,hRate);
+}
+function endHeartGame(){
+  hActive=false;clearInterval(hTimerInt);clearTimeout(hSpawnTO);
+  if(hScore>hHigh){hHigh=hScore;localStorage.setItem('hhs',hHigh);}
+}
+function showEndHeart(){
+  document.getElementById('final-score-display').textContent=hScore;
+  document.getElementById('final-best-display').textContent='best: '+hHigh;
+  const c=hScore>20?'okay that\'s actually impressive 👀':hScore>12?'not bad lol 😄':hScore>6?'you can do better, retry 😭':'bro... retry 💀';
+  document.getElementById('game-comment').textContent=c;
+  showScreen('screen-endgame');
+}
+
+// ===== RIFF =====
+let riffNotes=[],riffFreqs=[],playbackTO=null,isPlaying=false;
+function pluckFret(string,freq,fret,btn){
+  riffNotes.push(`${string}${fret===0?'':fret}`);riffFreqs.push(freq);
+  document.getElementById('riff-display').textContent=riffNotes.slice(-16).join('·')||'tap a string to start 🎵';
+  btn.classList.add('playing');setTimeout(()=>btn.classList.remove('playing'),200);
+  playTone(freq,0.9,'triangle',0.28);
+}
+function clearRiff(){stopPlayback();riffNotes=[];riffFreqs=[];document.getElementById('riff-display').textContent='tap a string to start 🎵';}
+function undoRiff(){if(isPlaying)return;riffNotes.pop();riffFreqs.pop();document.getElementById('riff-display').textContent=riffNotes.slice(-16).join('·')||'tap a string to start 🎵';}
+function togglePlayback(){isPlaying?stopPlayback():startPlayback();}
+let pbIdx=0;
+function startPlayback(){
+  if(!riffFreqs.length)return;
+  isPlaying=true;pbIdx=0;
+  document.getElementById('play-btn').textContent='⏹ stop';
+  document.getElementById('playback-indicator').textContent='looping... 🔄';
+  playNextInRiff();
+}
+function playNextInRiff(){
+  if(!isPlaying)return;
+  if(pbIdx>=riffFreqs.length)pbIdx=0;
+  playTone(riffFreqs[pbIdx],0.32,'triangle',0.28);
+  pbIdx++;
+  playbackTO=setTimeout(playNextInRiff,380);
+}
+function stopPlayback(){
+  isPlaying=false;clearTimeout(playbackTO);
+  document.getElementById('play-btn').textContent='▶ play';
+  document.getElementById('playback-indicator').textContent='';
+}
+
+// ===== GUESS NOTE =====
+const noteData=[
+  {symbol:'♩',name:'Quarter Note',hint:'gets 1 beat',wrong:['Half Note','Whole Note','Eighth Note']},
+  {symbol:'𝅗𝅥',name:'Half Note',hint:'gets 2 beats',wrong:['Quarter Note','Whole Note','Eighth Note']},
+  {symbol:'𝅝',name:'Whole Note',hint:'gets 4 beats',wrong:['Quarter Note','Half Note','Eighth Note']},
+  {symbol:'♪',name:'Eighth Note',hint:'half a beat',wrong:['Quarter Note','Half Note','Sixteenth Note']},
+  {symbol:'♫',name:'Beamed Eighths',hint:'two eighth notes together',wrong:['Quarter Note','Sixteenth Note','Half Note']},
+  {symbol:'♭',name:'Flat',hint:'lowers pitch by half step',wrong:['Sharp','Natural','Double Flat']},
+  {symbol:'♯',name:'Sharp',hint:'raises pitch by half step',wrong:['Flat','Natural','Double Sharp']},
+];
+let ns=0,nk=0,nq=1,nl=false;
+function startNoteGame(){ns=0;nk=0;nq=1;nl=false;showScreen('screen-note');loadNote();}
+function loadNote(){
+  nl=false;
+  const n=noteData[Math.floor(Math.random()*noteData.length)];
+  document.getElementById('note-symbol').textContent=n.symbol;
+  document.getElementById('note-symbol').style.animation='none';document.getElementById('note-symbol').offsetHeight;document.getElementById('note-symbol').style.animation='';
+  document.getElementById('note-hint').textContent=n.hint;
+  document.getElementById('note-score').textContent=ns;
+  document.getElementById('note-streak-val').textContent=nk;
+  document.getElementById('note-q-num').textContent=nq;
+  document.getElementById('note-streak-msg').textContent=nk>=3?'🔥 streak: '+nk:'';
+  const opts=[n.name,...n.wrong].sort(()=>Math.random()-0.5);
+  const cont=document.getElementById('note-options');cont.innerHTML='';
+  opts.forEach(o=>{
+    const btn=document.createElement('button');btn.className='note-opt';btn.textContent=o;
+    btn.onclick=()=>{
+      if(nl)return;nl=true;
+      if(o===n.name){btn.classList.add('correct');ns+=nk>=3?2:1;nk++;playTone(880,0.2,'sine',0.18);}
+      else{btn.classList.add('wrong');nk=0;playMiss();document.querySelectorAll('.note-opt').forEach(b=>{if(b.textContent===n.name)b.classList.add('correct');});}
+      nq++;setTimeout(loadNote,900);
+    };
+    cont.appendChild(btn);
+  });
+}
+
+// ===== QUESTIONS =====
+function selectAnswer(btn,q){
+  document.querySelectorAll(`#screen-${q} .answer-btn`).forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function selectMood(btn){
+  document.querySelectorAll('#screen-q3 .mood-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+const MM={
+  '😊':{title:'glad to hear it 😊',msg:"keep that energy going.\nhope the rest of your day stays good."},
+  '😴':{title:"get some rest lol 😴",msg:"don't push yourself too hard.\nsmall wins count today."},
+  '😰':{title:"breathe. one thing at a time 💙",msg:"you've handled worse.\nyou'll get through this one too."},
+  '🥰':{title:"that's good to hear 🥰",msg:"hold onto that feeling.\nyou deserve it fr."},
+  '😌':{title:"peaceful. respect. 😌",msg:"enjoy the calm.\nhope your day stays just as chill."},
+  '🤩':{title:"go get it 🤩",msg:"that energy is everything.\ntoday's gonna be a good one."},
+  '😔':{title:"hey. it's okay. 💙",msg:"not every day has to be perfect.\nhope something small makes you smile."},
+  '🎸':{title:"music mode activated 🎸",msg:"the world sounds better when you're in it.\ngo make something cool today."},
+};
+function goToFinal(){
+  const sel=document.querySelector('#screen-q3 .mood-btn.selected');
+  if(sel){
+    const key=Object.keys(MM).find(k=>sel.textContent.includes(k));
+    if(key&&MM[key]){
+      document.getElementById('final-title').textContent=MM[key].title;
+      document.getElementById('final-msg').innerHTML=MM[key].msg.replace('\n','<br>');
+    }
+  }
+  showScreen('screen-final');
+}
+
+// Handle touch for tiles
+canvas.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  Array.from(e.changedTouches).forEach(touch=>{
+    const rect=canvas.getBoundingClientRect();
+    const x=touch.clientX-rect.left;
+    const lane=Math.floor(x/(canvasW/4));
+    if(lane>=0&&lane<4)handleTap(lane);
+  });
+},{passive:false});
+</script>
+</body>
+</html>
